@@ -152,6 +152,18 @@ export const generate = (prompt, generationType = 'ai/text-generate') => {
   return teachfloor.generate(prompt, generationType)
 }
 
+/**
+ * Upload a File (or Blob) picked inside the app — e.g. from an
+ * `<input type="file">`. The file crosses to the host as-is
+ * (postMessage structured clone, no base64) and the host posts it as
+ * multipart to `POST /sdk/uploads`. Requires the `uploads:write`
+ * permission. Resolves with the stored file's public URL.
+ *
+ * @param {File|Blob} file
+ * @returns {Promise<string>}
+ */
+export const upload = (file) => store('file', file, 'uploads')
+
 export { createCollection } from './collection'
 export { createStorage } from './storage'
 export { realtime } from './realtime'
