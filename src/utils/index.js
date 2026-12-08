@@ -154,15 +154,36 @@ export const generate = (prompt, generationType = 'ai/text-generate') => {
 
 /**
  * Upload a File (or Blob) picked inside the app — e.g. from an
- * `<input type="file">`. The file crosses to the host as-is
- * (postMessage structured clone, no base64) and the host posts it as
- * multipart to `POST /sdk/uploads`. Requires the `uploads:write`
- * permission. Resolves with the stored file's public URL.
+ * `<input type="file">`. The bytes cross to the host via postMessage
+ * (structured clone, no base64) and the host posts them as multipart
+ * to `POST /sdk/uploads`. Requires the `uploads:write` permission.
+ * Resolves with the stored file's public URL.
+ *
+ * The file is copied into memory here first. Chrome lets only the
+ * process that opened the file picker read a picked file, and a host on
+ * another site (a custom domain, or a localhost dev app inside
+ * app.teachfloor.com) runs in another process: its upload of the raw
+ * File fails with `net::ERR_ACCESS_DENIED`. An in-memory copy has no
+ * such restriction.
+ *
+ * ponytail: whole file in memory, fine under the plan's per-file limits;
+ * stream it if apps ever upload very large files.
  *
  * @param {File|Blob} file
  * @returns {Promise<string>}
  */
-export const upload = (file) => store('file', file, 'uploads')
+export const upload = async (file) => {
+  if (!(file instanceof Blob)) {
+    throw new Error('upload() expects a File or Blob')
+  }
+
+  const copy = new File([await file.arrayBuffer()], file.name || 'upload', {
+    type: file.type,
+    lastModified: file.lastModified,
+  })
+
+  return store('file', copy, 'uploads')
+}
 
 export { createCollection } from './collection'
 export { createStorage } from './storage'
