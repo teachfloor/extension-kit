@@ -144,12 +144,20 @@ export const store = (key, value, source = 'appdata') => {
   return teachfloor.set(key, value, source)
 }
 
-export const generate = (prompt, generationType = 'ai/text-generate') => {
+/**
+ * @param {string} prompt
+ * @param {string} [generationType='ai/text-generate']
+ * @param {object} [options]
+ * @param {string[]} [options.attachments] URLs returned by `upload()` for
+ *   the model to read (images and PDFs, up to 5). Files outside the
+ *   organization, or of another type, are ignored.
+ */
+export const generate = (prompt, generationType = 'ai/text-generate', options = {}) => {
   if (!teachfloor) {
     return Promise.reject(new Error('Teachfloor is not available'))
   }
 
-  return teachfloor.generate(prompt, generationType)
+  return teachfloor.generate(prompt, generationType, options)
 }
 
 /**
